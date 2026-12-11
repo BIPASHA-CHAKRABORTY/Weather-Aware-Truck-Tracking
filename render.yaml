@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: weatherroute-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput
+    # One worker with threads keeps the in-memory cache and rate limits consistent.
+    startCommand: gunicorn config.wsgi --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /api/status/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # e.g. https://your-frontend.vercel.app
+      - key: DATABASE_URL
+        sync: false # Postgres URL; leave empty to use ephemeral SQLite
+      - key: TOMTOM_API_KEY
+        sync: false
