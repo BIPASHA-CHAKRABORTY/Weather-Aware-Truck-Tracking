@@ -32,7 +32,7 @@ export default function RouteForm({ form, onChange, onSubmit, loading, serverErr
 
   return (
     <form onSubmit={submit} noValidate className="card space-y-4 p-4">
-      <h2 className="text-sm font-bold text-navy-900">Plan a trip</h2>
+      <h2 className="text-sm font-bold text-navy-900 dark:text-white">Plan a trip</h2>
       <LocationInput label="Origin" placeholder="City or address" value={form.origin} onChange={set("origin")} error={errorFor("origin")} />
       <LocationInput label="Destination" placeholder="City or address" value={form.destination} onChange={set("destination")} error={errorFor("destination")} />
       <div>
@@ -49,16 +49,17 @@ export default function RouteForm({ form, onChange, onSubmit, loading, serverErr
       </div>
       <fieldset>
         <legend className="field-label">Weather checkpoint every</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1">
-          {INTERVALS.map((miles) => (
-            <button key={miles} type="button" aria-pressed={form.interval === miles} onClick={() => set("interval")(miles)}
-              className={`rounded-md py-1.5 text-sm font-semibold transition ${form.interval === miles ? "bg-white text-teal-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-              {miles} mi
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-dark-700">
+          {INTERVALS.map((mi) => (
+            <button key={mi} type="button" aria-pressed={form.interval === mi} onClick={() => set("interval")(mi)}
+              className={`rounded-md py-1.5 text-sm font-semibold transition ${form.interval === mi ? "bg-white text-teal-700 shadow-sm dark:bg-dark-600 dark:text-teal-400" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"}`}>
+              {mi} mi
             </button>
           ))}
         </div>
       </fieldset>
-      <button type="submit" disabled={loading} className="w-full rounded-lg bg-teal-700 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-600 disabled:cursor-wait disabled:opacity-60">
+      <button type="submit" disabled={loading}
+        className={`w-full rounded-lg py-2.5 text-sm font-semibold text-white transition-all ${loading ? "cursor-wait opacity-60" : "bg-gradient-to-r from-teal-700 to-teal-600 shadow-md hover:shadow-lg hover:from-teal-600 hover:to-teal-500 active:scale-[0.98]"}`}>
         {loading ? "Analyzing routes…" : "Analyze Routes"}
       </button>
     </form>

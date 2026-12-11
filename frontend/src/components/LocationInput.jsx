@@ -23,7 +23,7 @@ export default function LocationInput({ label, value, onChange, error, placehold
         .then(({ results }) => {
           setOptions(results);
           setProblem(results.length ? null : "No matching places.");
-          setOpen(document.activeElement === inputRef.current); // a late reply must not reopen the list
+          setOpen(document.activeElement === inputRef.current);
           setActive(-1);
         })
         .catch((e) => e.name !== "CanceledError" && setProblem(e.message));
@@ -77,10 +77,10 @@ export default function LocationInput({ label, value, onChange, error, placehold
         onFocus={() => setOpen(true)}
       />
       {open && options.length > 0 && (
-        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-slate-200 dark:border-dark-500 bg-white dark:bg-dark-700 py-1 shadow-lg">
           {options.map((option, i) => (
             <li key={`${option.label}-${option.lat}-${option.lon}`} role="option" aria-selected={i === active}>
-              <button type="button" className={`block w-full px-3 py-2 text-left text-sm hover:bg-teal-50 ${i === active ? "bg-teal-50" : ""}`} onMouseDown={() => pick(option)}>
+              <button type="button" className={`block w-full px-3 py-2 text-left text-sm dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-dark-600 ${i === active ? "bg-teal-50 dark:bg-dark-600" : ""}`} onMouseDown={() => pick(option)}>
                 {option.label}
               </button>
             </li>

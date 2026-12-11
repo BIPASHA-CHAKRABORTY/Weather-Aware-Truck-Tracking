@@ -3,22 +3,62 @@
 @theme {
   --color-navy-900: #0b2233;
   --color-navy-800: #0f2e45;
+  --color-navy-700: #133b59;
   --color-teal-700: #0f6b6b;
   --color-teal-600: #12807d;
   --color-teal-50: #eaf6f5;
+  --color-dark-900: #0d1117;
+  --color-dark-800: #161b22;
+  --color-dark-700: #21262d;
+  --color-dark-600: #30363d;
+  --color-dark-500: #484f58;
 }
 
 html { color-scheme: light; }
-body { @apply bg-slate-100 text-slate-800 antialiased; }
+html.dark { color-scheme: dark; }
 
-.card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
-.field-label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
+body {
+  @apply bg-slate-100 text-slate-800 antialiased transition-colors duration-300;
+}
+html.dark body {
+  @apply bg-dark-900 text-slate-200;
+}
+
+/* Cards */
+.card {
+  @apply rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300;
+}
+html.dark .card {
+  @apply border-dark-600 bg-dark-800 shadow-lg shadow-black/20;
+}
+
+/* Glassmorphism card variant */
+.card-glass {
+  @apply rounded-xl border border-white/20 bg-white/70 shadow-lg backdrop-blur-md transition-all duration-300;
+}
+html.dark .card-glass {
+  @apply border-white/10 bg-dark-800/70 shadow-black/30;
+}
+
+/* Form fields */
+.field-label {
+  @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 transition-colors;
+}
+html.dark .field-label { @apply text-slate-400; }
+
 .field {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition-all duration-200
     focus:border-teal-600 focus:ring-2 focus:ring-teal-600/25 aria-invalid:border-red-500;
 }
-.field-error { @apply mt-1 text-xs text-red-600; }
+html.dark .field {
+  @apply border-dark-600 bg-dark-700 text-slate-200 placeholder:text-slate-500
+    focus:border-teal-600 focus:ring-teal-600/30;
+}
 
+.field-error { @apply mt-1 text-xs text-red-600; }
+html.dark .field-error { @apply text-red-400; }
+
+/* Map popup — stays light for readability */
 .maplibregl-popup-content { border-radius: 10px; padding: 12px 14px; font-family: inherit; }
 .cp-popup { width: 244px; font-size: 12px; color: #1e293b; }
 .cp-popup h4 { font-weight: 700; font-size: 13px; margin: 0 0 6px; }
@@ -26,3 +66,62 @@ body { @apply bg-slate-100 text-slate-800 antialiased; }
 .cp-popup dt { color: #64748b; }
 .cp-popup dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .cp-popup .warn { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: #fef2f2; color: #991b1b; }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 107, 107, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(15, 107, 107, 0); }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.4s ease-out both;
+}
+.animate-fadeInUp-delay-1 {
+  animation: fadeInUp 0.4s ease-out 0.1s both;
+}
+.animate-fadeInUp-delay-2 {
+  animation: fadeInUp 0.4s ease-out 0.2s both;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+html.dark .skeleton {
+  background: linear-gradient(90deg, #21262d 25%, #30363d 50%, #21262d 75%);
+  background-size: 200% 100%;
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Recharts tooltip variables */
+:root {
+  --tooltip-bg: #fff;
+  --tooltip-border: #e2e8f0;
+  --tooltip-text: #1e293b;
+  --bar-stroke: #fff;
+}
+html.dark {
+  --tooltip-bg: #21262d;
+  --tooltip-border: #30363d;
+  --tooltip-text: #e2e8f0;
+  --bar-stroke: #161b22;
+}
+
+/* Scrollbar styling */
+html.dark ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.dark ::-webkit-scrollbar-track { background: #161b22; }
+html.dark ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #484f58; }

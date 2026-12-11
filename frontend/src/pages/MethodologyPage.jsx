@@ -8,8 +8,8 @@ const TABLE = [
 
 const Section = ({ title, children }) => (
   <section>
-    <h2 className="mb-2 font-bold text-navy-900">{title}</h2>
-    <div className="space-y-2 text-sm leading-6 text-slate-700">{children}</div>
+    <h2 className="mb-2 font-bold text-navy-900 dark:text-white">{title}</h2>
+    <div className="space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-300">{children}</div>
   </section>
 );
 
@@ -21,12 +21,12 @@ export default function MethodologyPage() {
           <table className="w-full min-w-[600px] text-left">
             <thead>
               <tr>
-                <th className="py-1">Condition</th>
+                <th className="py-1 dark:text-slate-200">Condition</th>
                 {[0, 1, 2, 3, 4].map((level) => <th key={level} className="py-1"><RiskBadge level={level} /></th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
-              {TABLE.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell} className="py-1.5">{cell}</td>)}</tr>)}
+            <tbody className="divide-y divide-slate-100 dark:divide-dark-600">
+              {TABLE.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell} className="py-1.5 dark:text-slate-300">{cell}</td>)}</tr>)}
             </tbody>
           </table>
         </div>

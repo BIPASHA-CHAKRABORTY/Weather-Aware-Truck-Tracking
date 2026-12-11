@@ -6,6 +6,13 @@
     <meta name="description" content="Weather-aware truck routing: compare three routes by forecast risk and load weight." />
     <title>WeatherRoute</title>
     <link rel="icon" href="/favicon.svg" />
+    <script>
+      // Prevent flash of wrong theme
+      const t = localStorage.getItem("theme");
+      if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
