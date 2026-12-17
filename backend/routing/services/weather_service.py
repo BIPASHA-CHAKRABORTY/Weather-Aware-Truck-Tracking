@@ -96,6 +96,11 @@ def _parse_weatherapi(payload):
         for hour in day.get("hour") or []:
             ts = int(hour["time_epoch"])
             snow_cm = hour.get("snow_cm")
+            # Some WeatherAPI responses omit the numeric snowfall amount in
+            # warm regions while still explicitly reporting will_it_snow=0.
+            # In that case zero is provider-confirmed, rather than inferred.
+            if snow_cm is None and hour.get("will_it_snow") == 0:
+                snow_cm = 0.0
             rows[ts] = {
                 "wind": hour.get("wind_mph"),
                 "gust": hour.get("gust_mph"),
