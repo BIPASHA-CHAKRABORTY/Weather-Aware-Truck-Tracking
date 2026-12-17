@@ -45,17 +45,32 @@ def grid_key(lat, lon):
 
 
 class Series:
-    """Hourly values for one location, indexed by unix hour."""
+    """Hourly values for one location, indexed by provider timestamp."""
 
-    def __init__(self, hours, *, precip_ends=True):
+    def __init__(self, hours, *, precip_ends=True, irregular_hours=False):
         self.hours = hours  # {unix_ts: {wind, gust, rain, snow}}
         self.precip_ends = precip_ends
+        self.irregular_hours = irregular_hours
 
     def at(self, when):
+        if not self.hours:
+            return None
         ts = when.timestamp()
-        nearest = int(math.floor(ts / HOUR + 0.5)) * HOUR
-        precip_hour = math.ceil(ts / HOUR) if self.precip_ends else math.floor(ts / HOUR)
-        precip_ts = int(precip_hour) * HOUR
+        if self.irregular_hours:
+            # Provider timestamps can fall at :30 or :45 UTC when the
+            # location's timezone has a fractional-hour offset. Match wind
+            # to the nearest sample and precipitation to its containing hour.
+            nearest = min(self.hours, key=lambda sample: abs(sample - ts))
+            prior_samples = [sample for sample in self.hours if sample <= ts]
+            if not prior_samples or abs(nearest - ts) > HOUR / 2:
+                return None
+            precip_ts = max(prior_samples)
+            if ts - precip_ts >= HOUR:
+                return None
+        else:
+            nearest = int(math.floor(ts / HOUR + 0.5)) * HOUR
+            precip_hour = math.ceil(ts / HOUR) if self.precip_ends else math.floor(ts / HOUR)
+            precip_ts = int(precip_hour) * HOUR
         wind_row, precip_row = self.hours.get(nearest), self.hours.get(precip_ts)
         if not wind_row or not precip_row:
             return None
@@ -107,8 +122,9 @@ def _parse_weatherapi(payload):
                 "rain": hour.get("precip_in"),
                 "snow": None if snow_cm is None else snow_cm / 2.54,
             }
-    # WeatherAPI labels hourly precipitation at the start of its hour.
-    return Series(rows, precip_ends=False)
+    # WeatherAPI timestamps local hourly periods; their UTC epochs can be
+    # offset from exact UTC hours, so use the sample-aware lookup above.
+    return Series(rows, irregular_hours=True)
 
 
 def _fetch_weatherapi(key):
@@ -148,7 +164,7 @@ def fetch_series(locations, start, end):
         if cached is None:
             missing.append(key)
         else:
-            result[key] = Series(cached, precip_ends=not bool(settings.WEATHERAPI_API_KEY))
+            result[key] = Series(cached, irregular_hours=bool(settings.WEATHERAPI_API_KEY))
 
     if settings.WEATHERAPI_API_KEY:
         for key in missing:
