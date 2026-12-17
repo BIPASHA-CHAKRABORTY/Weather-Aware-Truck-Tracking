@@ -21,6 +21,8 @@ services:
         sync: false # Postgres URL; leave empty to use ephemeral SQLite
       - key: TOMTOM_API_KEY
         sync: false
+      - key: WEATHERAPI_API_KEY
+        sync: false
 
   - type: web
     name: weatherroute-frontend

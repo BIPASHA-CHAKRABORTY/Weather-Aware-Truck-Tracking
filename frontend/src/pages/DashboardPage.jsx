@@ -15,6 +15,7 @@ export default function DashboardPage({ planner }) {
   const { form, setForm, result, loading, error, analyze, selected, setSelected } = planner;
   const [focus, setFocus] = useState(null);
   const focusCheckpoint = useCallback((number) => setFocus({ route: selected, number }), [selected]);
+  const weatherUrl = result?.providers.weather === "WeatherAPI" ? "https://www.weatherapi.com/" : "https://open-meteo.com/";
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -23,7 +24,7 @@ export default function DashboardPage({ planner }) {
         {result && (
           <div className="flex items-center justify-between px-1">
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Routing: {result.providers.routing} · Weather: <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Search: {result.providers.geocoding}
+              Routing: {result.providers.routing} · Weather: <a className="underline" href={weatherUrl} target="_blank" rel="noreferrer">{result.providers.weather}</a> · Search: {result.providers.geocoding}
             </p>
             <ExportButton result={result} />
           </div>

@@ -22,9 +22,20 @@ HOUR = 3600
 VARIABLES = "wind_speed_10m,wind_gusts_10m,rain,showers,snowfall"
 
 
+def provider_name():
+    return "WeatherAPI" if settings.WEATHERAPI_API_KEY else "Open-Meteo"
+
+
+def forecast_days():
+    return 3 if settings.WEATHERAPI_API_KEY else MAX_FORECAST_DAYS
+
+
 def horizon_end(now=None):
     """Last timestamp the provider can serve."""
     now = now or datetime.now(timezone.utc)
+    if settings.WEATHERAPI_API_KEY:
+        # WeatherAPI's free plan provides hourly forecasts for three days.
+        return now + timedelta(days=forecast_days())
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
     return today + timedelta(days=MAX_FORECAST_DAYS) - timedelta(hours=1)
 
@@ -36,14 +47,16 @@ def grid_key(lat, lon):
 class Series:
     """Hourly values for one location, indexed by unix hour."""
 
-    def __init__(self, hours):
+    def __init__(self, hours, *, precip_ends=True):
         self.hours = hours  # {unix_ts: {wind, gust, rain, snow}}
+        self.precip_ends = precip_ends
 
     def at(self, when):
         ts = when.timestamp()
         nearest = int(math.floor(ts / HOUR + 0.5)) * HOUR
-        ending = int(math.ceil(ts / HOUR)) * HOUR
-        wind_row, precip_row = self.hours.get(nearest), self.hours.get(ending)
+        precip_hour = math.ceil(ts / HOUR) if self.precip_ends else math.floor(ts / HOUR)
+        precip_ts = int(precip_hour) * HOUR
+        wind_row, precip_row = self.hours.get(nearest), self.hours.get(precip_ts)
         if not wind_row or not precip_row:
             return None
         values = {
@@ -76,6 +89,41 @@ def _parse(entry):
     return Series(rows)
 
 
+def _parse_weatherapi(payload):
+    """Convert WeatherAPI hourly values into the service's canonical units."""
+    rows = {}
+    for day in (payload.get("forecast") or {}).get("forecastday") or []:
+        for hour in day.get("hour") or []:
+            ts = int(hour["time_epoch"])
+            snow_cm = hour.get("snow_cm")
+            rows[ts] = {
+                "wind": hour.get("wind_mph"),
+                "gust": hour.get("gust_mph"),
+                "rain": hour.get("precip_in"),
+                "snow": None if snow_cm is None else snow_cm / 2.54,
+            }
+    # WeatherAPI labels hourly precipitation at the start of its hour.
+    return Series(rows, precip_ends=False)
+
+
+def _fetch_weatherapi(key):
+    payload = get_json(
+        "WeatherAPI",
+        "https://api.weatherapi.com/v1/forecast.json",
+        {
+            "key": settings.WEATHERAPI_API_KEY,
+            "q": f"{key[0]},{key[1]}",
+            "days": 3,
+            "aqi": "no",
+            "alerts": "no",
+        },
+    )
+    series = _parse_weatherapi(payload)
+    if not series.hours:
+        raise ProviderUnavailable("WeatherAPI returned no hourly forecast data for a location.")
+    return series
+
+
 def _hour_label(dt):
     return dt.strftime("%Y-%m-%dT%H:00")
 
@@ -95,7 +143,14 @@ def fetch_series(locations, start, end):
         if cached is None:
             missing.append(key)
         else:
-            result[key] = Series(cached)
+            result[key] = Series(cached, precip_ends=not bool(settings.WEATHERAPI_API_KEY))
+
+    if settings.WEATHERAPI_API_KEY:
+        for key in missing:
+            series = _fetch_weatherapi(key)
+            result[key] = series
+            cache.set(f"wx:{key[0]},{key[1]}:{window}", series.hours, CACHE_S)
+        return result
 
     for offset in range(0, len(missing), BATCH_SIZE):
         batch = missing[offset : offset + BATCH_SIZE]

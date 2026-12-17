@@ -20,7 +20,7 @@ React ──/api──> DRF views ──> analysis_service
                                ├─ geocoding_service      TomTom Search | Photon
                                ├─ routing_service        TomTom (truck) | OSRM (car)
                                ├─ checkpoint_service     positions, segments, ETAs
-                               ├─ weather_service        Open-Meteo, batched and cached
+                               ├─ weather_service        WeatherAPI (if configured) or Open-Meteo, cached
                                ├─ risk_engine            all thresholds and load rules
                                ├─ heatmap_service        per-segment risk for +0..48 h
                                └─ recommendation_engine  risk miles and ranking
@@ -41,13 +41,13 @@ render.yaml
 | Truck routing (recommended) | TomTom Routing | free key | daily free quota; see developer.tomtom.com/pricing |
 | Routing without a key | OSRM public demo | none | **car profile**, about 1 request/s, no uptime guarantee |
 | Autocomplete | TomTom Search, or Photon without a key | | Photon is a fair-use public service |
-| Weather | Open-Meteo | none | non-commercial use only; 600/min, 10,000/day; up to 16 days |
+| Weather | WeatherAPI (if configured), otherwise Open-Meteo | `WEATHERAPI_API_KEY` (optional) | WeatherAPI free tier provides hourly forecasts for 3 days; otherwise Open-Meteo limits apply |
 | Basemap | OpenFreeMap + MapLibre | none | public service |
 
 openrouteservice was not chosen: its public API offers alternative routes only for trips up to 100 km. Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
 ## Configuration
-Copy `backend/.env.example` to `backend/.env`. Keys stay on the server; the browser never receives one. Set `TOMTOM_API_KEY` for truck routing. `frontend/.env.example` only holds the backend URL and map style.
+Copy `backend/.env.example` to `backend/.env`. Keys stay on the server; the browser never receives one. Set `TOMTOM_API_KEY` for truck routing. Set `WEATHERAPI_API_KEY` to use WeatherAPI; without it, the backend uses Open-Meteo. `frontend/.env.example` only holds the backend URL and map style.
 
 ## Run locally
 Needs Python 3.12+ and Node 20.19+ (or 22.12+).
@@ -111,7 +111,7 @@ cd frontend && npm test && npm run build
 Tests replace the HTTP layer with synthetic responses in the providers' documented shapes (`routing/tests/fakes.py`). **They do not prove live provider behaviour**; run the checklist in `docs/WALKTHROUGH.md` before submitting.
 
 ## Deployment
-**Backend (Render).** Push to GitHub, then in Render choose New → Blueprint and select the repository (`render.yaml`). Set `CORS_ALLOWED_ORIGINS` to the frontend URL, and optionally `TOMTOM_API_KEY` and `DATABASE_URL`. `DJANGO_ALLOWED_HOSTS` picks up the Render hostname automatically.
+**Backend (Render).** Push to GitHub, then in Render choose New → Blueprint and select the repository (`render.yaml`). Set `CORS_ALLOWED_ORIGINS` to the frontend URL, and optionally `TOMTOM_API_KEY`, `WEATHERAPI_API_KEY`, and `DATABASE_URL`. When `WEATHERAPI_API_KEY` is configured, the backend uses WeatherAPI for weather; otherwise it uses Open-Meteo. `DJANGO_ALLOWED_HOSTS` picks up the Render hostname automatically.
 
 **Frontend (Vercel).** Import the repository with root directory `frontend`, preset Vite (build `npm run build`, output `dist`). Set `VITE_API_BASE_URL=https://<your-api>.onrender.com`. `vercel.json` handles client-side routes.
 
@@ -120,7 +120,7 @@ Free tier notes: Render's free web service sleeps after 15 idle minutes (about a
 ## Known limitations
 - Without a TomTom key, routes and travel times are for cars.
 - With a key, the weight sent to TomTom is load + `TRUCK_TARE_LB` (35,000 lb by default). Bridge height, hazmat and hours-of-service rules are not modelled.
-- Forecasts reach 16 days at most; farther arrivals show as unavailable.
+- Forecasts reach up to 16 days with Open-Meteo or 3 days on the WeatherAPI free tier; farther arrivals show as unavailable.
 - Very long trips at 10 mile spacing request several hundred locations and can approach Open-Meteo's per-minute limit.
 - Weather is sampled on a grid of about 3.5 mi and cached for 15 minutes.
 - Times are shown in the browser's time zone, not the local zone of each checkpoint.

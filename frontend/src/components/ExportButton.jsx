@@ -4,6 +4,8 @@ import { riskMeta, STATUS_META } from "../utils/risk";
 function generateReport(result) {
   const best = result.routes.find((r) => r.recommended);
   const rec = result.recommendation;
+  const weatherProvider = result.providers.weather;
+  const weatherUrl = weatherProvider === "WeatherAPI" ? "weatherapi.com" : "open-meteo.com";
 
   const routeRows = result.routes.map((route) => `
     <tr style="${route.recommended ? 'background:#eaf6f5;font-weight:600;' : ''}">
@@ -65,7 +67,7 @@ function generateReport(result) {
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
     <div>
       <h1 style="margin:0;font-size:24px;color:#0b2233;">WeatherRoute Report</h1>
-      <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Generated ${new Date().toLocaleString()} · Providers: ${result.providers.routing} routing, Open-Meteo weather</p>
+      <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Generated ${new Date().toLocaleString()} · Providers: ${result.providers.routing} routing, ${weatherProvider} weather</p>
     </div>
   </div>
 
@@ -97,7 +99,7 @@ function generateReport(result) {
   ${result.routes.map(checkpointSection).join("")}
 
   <div style="margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;">
-    <p>Weather data: Open-Meteo (open-meteo.com). Routing: ${result.providers.routing}. Risk thresholds per WeatherRoute methodology.</p>
+    <p>Weather data: ${weatherProvider} (${weatherUrl}). Routing: ${result.providers.routing}. Risk thresholds per WeatherRoute methodology.</p>
     <p>This report reflects conditions forecast at the time of analysis. Actual conditions may differ.</p>
   </div>
 </body></html>`;

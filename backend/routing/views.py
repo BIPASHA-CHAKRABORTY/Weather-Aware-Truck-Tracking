@@ -35,7 +35,7 @@ def status(request):
             "services": {
                 "routing": entry(provider.name, "TomTom Routing" if settings.TOMTOM_API_KEY else "OSRM"),
                 "geocoding": entry(geocoder, "TomTom Search" if settings.TOMTOM_API_KEY else "Photon"),
-                "weather": entry("Open-Meteo", "Open-Meteo"),
+                "weather": entry(weather_service.provider_name(), weather_service.provider_name()),
             },
             "forecast_horizon": weather_service.horizon_end().isoformat(),
         }

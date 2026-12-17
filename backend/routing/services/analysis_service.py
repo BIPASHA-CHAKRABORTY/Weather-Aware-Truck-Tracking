@@ -102,7 +102,7 @@ def run_analysis(*, origin, destination, departure, load_lb, interval_mi):
     if missing:
         warnings.append(
             f"No forecast for part of {', '.join(missing)}: arrival there is beyond the "
-            f"{weather_service.MAX_FORECAST_DAYS}-day window or the provider has no data. "
+            f"{weather_service.forecast_days()}-day window or the provider has no data. "
             "Those miles are shown as unavailable, not as low risk."
         )
 
@@ -140,7 +140,7 @@ def run_analysis(*, origin, destination, departure, load_lb, interval_mi):
         "providers": {
             "routing": provider.name,
             "routing_profile": provider.profile,
-            "weather": "Open-Meteo",
+            "weather": weather_service.provider_name(),
             "geocoding": geocoding_service.provider_name(),
         },
         "recommendation": recommendation,
